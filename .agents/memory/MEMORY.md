@@ -1,0 +1,2 @@
+- [Discord bots as background workers](discord-bot-pattern.md) — no dedicated artifact type exists; run inside an existing long-lived service (e.g. api-server) instead of creating a new workflow.
+- [Free AI fallback when Replit AI Integrations declined](free-ai-fallback.md) — if user declines the AI Integrations account upgrade, use Groq's free-tier OpenAI-compatible API via plain fetch instead.
