@@ -10,6 +10,15 @@ import { generateHypeReply } from "./ai";
 
 const HOUR_MS = 60 * 60 * 1000;
 
+// Accepts either a raw channel ID or a full Discord channel URL
+// (e.g. https://discord.com/channels/<guildId>/<channelId>) and returns
+// the numeric channel ID.
+function extractChannelId(raw: string): string {
+  const trimmed = raw.trim();
+  const match = trimmed.match(/(\d{15,25})\/?$/);
+  return match ? match[1]! : trimmed;
+}
+
 function randomJoke(): string {
   return JOKES[Math.floor(Math.random() * JOKES.length)] ?? "wsg chat 🔥";
 }
@@ -33,14 +42,16 @@ async function fetchTextChannel(
 
 export function startDiscordBot(): void {
   const token = process.env["DISCORD_BOT_TOKEN"];
-  const channelId = process.env["DISCORD_CHANNEL_ID"];
+  const rawChannelId = process.env["DISCORD_CHANNEL_ID"];
 
-  if (!token || !channelId) {
+  if (!token || !rawChannelId) {
     logger.warn(
       "DISCORD_BOT_TOKEN or DISCORD_CHANNEL_ID not set — skipping Discord bot startup",
     );
     return;
   }
+
+  const channelId = extractChannelId(rawChannelId);
 
   const client = new Client({
     intents: [
