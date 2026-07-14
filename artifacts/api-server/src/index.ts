@@ -25,4 +25,7 @@ app.listen(port, (err) => {
   logger.info({ port }, "Server listening");
 });
 
-startDiscordBot();
+// The Discord bot now runs 24/7 on Railway (see Dockerfile at repo root).
+// Keep it disabled here to avoid a second instance double-posting/double-replying
+// with the same bot token. Re-enable by uncommenting if Railway is ever retired.
+// startDiscordBot();

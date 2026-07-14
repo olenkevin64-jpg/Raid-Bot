@@ -29,8 +29,9 @@ A goofy, high-energy Discord bot ("Raid bot") that hypes up a gaming server with
 
 ## Architecture decisions
 
-- The Discord bot runs inside the existing `api-server` process (started from `index.ts`) rather than as a separate artifact — it's a background worker, not a UI, so it rides the api-server's workflow instead of needing its own.
+- The bot's code lives in `artifacts/api-server` (started from a commented-out call in `index.ts`), but it actually **runs 24/7 on Railway**, not in this Replit workspace — see the root `Dockerfile`. `startDiscordBot()` is intentionally disabled in `index.ts` to avoid a second instance double-posting/double-replying with the same bot token. Only uncomment it if Railway is retired.
 - AI replies use Groq's free-tier API (OpenAI-compatible `fetch` call, no SDK) instead of Replit's AI Integrations proxy, since the user declined the account upgrade needed for that proxy.
+- Repo is mirrored to GitHub at `github.com/olenkevin64-jpg/Raid-Bot`; Railway deploys from that repo via the root `Dockerfile`.
 
 ## Product
 
