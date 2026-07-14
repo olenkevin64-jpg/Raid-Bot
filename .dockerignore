@@ -1,0 +1,12 @@
+node_modules
+**/node_modules
+**/dist
+**/.tsbuildinfo
+.git
+.local
+.agents
+attached_assets
+screenshots
+artifacts/mockup-sandbox
+artifacts/api-server/dist
+lib/**/dist
