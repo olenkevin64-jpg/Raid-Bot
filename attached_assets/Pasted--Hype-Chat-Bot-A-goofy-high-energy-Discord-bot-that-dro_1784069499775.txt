@@ -1,0 +1,285 @@
+"""
+Hype Chat Bot
+-------------
+A goofy, high-energy Discord bot that drops a random hype one-liner
+in a designated channel every hour. Fully original jokes/persona.
+
+SETUP:
+1. pip install discord.py
+2. Create a bot at https://discord.com/developers/applications
+   - Enable "MESSAGE CONTENT INTENT" under Bot settings
+   - Invite it to your server with "Send Messages" permission
+3. Set your bot token as an environment variable:
+   export DISCORD_BOT_TOKEN="your_token_here"
+4. Set the channel ID you want it to post in below (CHANNEL_ID)
+5. Run: python hype_bot.py
+
+COMMANDS:
+   !joke        -> posts a random joke immediately
+   !hype        -> same as !joke
+   !jokecount   -> shows how many jokes are loaded
+"""
+
+import os
+import random
+import discord
+from discord.ext import commands, tasks
+
+# ======================= CONFIG =======================
+CHANNEL_ID = 123456789012345678  # <-- replace with your channel's ID
+TOKEN = os.environ.get("DISCORD_BOT_TOKEN")
+# ========================================================
+
+intents = discord.Intents.default()
+intents.message_content = True
+
+bot = commands.Bot(command_prefix="!", intents=intents)
+
+JOKES = [
+    "yo wsg boys lets rob bank 🏦😭 jk jk unless",
+    "chat we are NOT locking in today and that's on periodt",
+    "bro really said gg then rage quit the group chat 💀",
+    "wsg wsg wsg it's LOCKED IN HOURS baby let's gooo",
+    "ok but who invited the guy who mutes his mic mid clutch 😭",
+    "chat i just whiffed the easiest headshot of my life pls dont clip that",
+    "bro thinks he's built different, he's built EXTRA different 🗿",
+    "yo if i don't hit 100 likes on this msg im uninstalling life",
+    "wsg gang we speedrunning bad decisions today fr fr",
+    "chat call 911 i just got outplayed by a bot named xX_Noob69_Xx",
+    "not the whole server going silent when i said 'who wants to duo' 💀",
+    "yo the vibes in this server are IMMACULATE today ngl",
+    "bro pulled up with zero skill and MAXIMUM confidence, respect",
+    "chat i am NOT emotionally stable enough to queue ranked rn",
+    "wsg it's giving 3am energy and it's only 2pm",
+    "bro really typed 'ez' after losing 3 rounds in a row 😭",
+    "yo who gave the intern admin perms this is chaos and i love it",
+    "chat we don't rage quit here we RAGE... continue playing angrily",
+    "bro said 'trust me' and then immediately fell off a cliff",
+    "wsg it's the season of getting cracked or getting clapped, no in between",
+    "chat i just got 1v5'd by someone using a potato as a mouse apparently",
+    "yo the discord notification sound lives in my head rent free",
+    "bro thinks 'gg ez' is a personality trait",
+    "chat someone pinged @everyone for a meme and i respect the chaos",
+    "wsg let's manifest a W today, universe you owe me one",
+    "bro just dropped his whole inventory trying to trade, RIP",
+    "chat the lobby went quiet after i said 'im actually good today'",
+    "yo my aim is so bad even the tutorial NPCs feel bad for me",
+    "bro really queued solo at 3am like it was a good idea",
+    "chat i'm convinced my teammates are speedrunning the L's",
+    "wsg it's giving underdog arc, watch me clutch this",
+    "bro said 'one more game' four hours ago and we believed him",
+    "chat the vc went from hype to funeral real quick",
+    "yo i just got outsmarted by an NPC and i need a minute",
+    "bro thinks lag is a personality now",
+    "chat we don't do participation trophies we do PARTICIPATION ROASTS",
+    "wsg the grind never sleeps but apparently i do",
+    "bro pinged me at 6am just to say 'gm' and honestly valid",
+    "chat i just rage bought a skin i cannot afford, no regrets",
+    "yo someone said 'skill issue' and the whole chat combusted",
+    "bro thinks he's the main character but he's def a side quest",
+    "chat the boss fight took longer than my last relationship",
+    "wsg it's max effort minimum results today and i'm okay with it",
+    "bro just got carried so hard he needs a chiropractor",
+    "chat i just witnessed the worst 1v1 in recorded history",
+    "yo the squad energy today is unmatched, absolutely feral",
+    "bro really said 'trust the process' after losing 10 straight",
+    "chat someone muted themselves mid-scream, icon behavior",
+    "wsg let's cause some good trouble today boys",
+    "bro thinks his loadout is 'meta' it is not, it is chaos",
+    "chat i just got humbled by a level 1 account, im retiring",
+    "yo the discord server rules are more like discord server suggestions",
+    "bro just alt-f4'd mid boss fight, tactical retreat i respect it",
+    "chat we don't do L's here we do 'learning experiences'",
+    "wsg who set my status to 'looking for trouble' i did not consent",
+    "bro thinks spamming emotes counts as strategy, and honestly it works",
+    "chat i just got called out by my own teammate mid-game, brutal",
+    "yo the vibes are chaotic good today and i am here for it",
+    "bro really said 'im him' after one good play, confidence is key",
+    "chat someone typed 'brb' three hours ago, we assume they ascended",
+    "wsg it's giving comeback szn, don't count us out yet",
+    "bro just got revived only to immediately die again, tragic loop",
+    "chat i'm convinced the RNG gods have personally blacklisted me",
+    "yo the squad just won and NOBODY can explain how",
+    "bro thinks he's stealthy but the minimap says otherwise",
+    "chat someone just quoted me from three months ago, the memory is unreal",
+    "wsg today we ball, tomorrow we ball again, no days off",
+    "bro said 'watch this' and then immediately fell in lava",
+    "chat the group project energy just entered the game chat, be afraid",
+    "yo i just got outplayed by someone's little sibling apparently",
+    "bro thinks rage quitting is a valid strategy, it is not, but respect",
+    "chat we don't panic here we do CONTROLLED chaos",
+    "wsg the server went from 2 people to 47 people in ten minutes, legendary",
+    "bro just used his ultimate on a wall, absolute legend behavior",
+    "chat i just heard someone eating chips on the mic during a clutch",
+    "yo the discord is more active than my group chat with actual friends",
+    "bro thinks he invented the strat, he did not, but let him cook",
+    "chat someone just got kicked for AFK farming, harsh but fair",
+    "wsg let's get this bread today boys, virtual bread but bread nonetheless",
+    "bro really thought that was a good time to disconnect",
+    "chat the boss just one-shot the whole team, humbling experience",
+    "yo i just clutched a 1v1 and i'm never letting anyone forget it",
+    "bro thinks 'no cap' still slaps, respectfully it does not anymore",
+    "chat someone just typed in all caps for no reason, mood honestly",
+    "wsg the energy in this server could power a small city",
+    "bro just accidentally reported himself, still processing that one",
+    "chat i just lost to someone with a joke username and i deserved it",
+    "yo the squad just went full feral over a minor victory, love that",
+    "bro thinks pings are a love language, honestly kind of are",
+    "chat someone just said 'im built for this' before immediately dying",
+    "wsg let's start some chaos today, organized chaos, we have a plan sorta",
+    "bro really said 'last game i promise' for the fifth time tonight",
+    "chat the whole server just collectively groaned at that pun",
+    "yo i just got outplayed by lag, i am blaming the lag and only the lag",
+    "bro thinks he's carrying but the scoreboard says otherwise",
+    "chat someone just left mid-match to answer the door, understandable honestly",
+    "wsg today's forecast: 100% chance of getting clowned in vc",
+    "bro just fell for the oldest trick in the book and we all saw it",
+    "chat the new update broke everything and somehow made it funnier",
+    "yo i just heard the scariest 'gg' i've ever heard, chills",
+    "bro thinks silence in vc means he's winning, it does not",
+    "chat someone just typed 'brb dying' and then actually died in game",
+    "wsg it's giving chaotic teamwork today and i love every second",
+    "bro really queued into the sweatiest lobby known to man",
+    "chat i just clutched it purely off vibes, no skill just vibes",
+    "yo the discord just erupted over a screenshot from 2019, legendary",
+    "bro thinks he's unkillable, the death counter disagrees",
+    "chat someone just rage quit so hard they left the server too",
+    "wsg let's manifest good loot today, the drop rates owe us",
+    "bro just got outplayed by a bot with 12 hours playtime",
+    "chat the group chat just turned into a courtroom over that play",
+    "yo i just witnessed the most disrespectful teabag in gaming history",
+    "bro thinks he's the strategist but he's just button mashing",
+    "chat someone just muted the whole call by accident, blessed silence",
+    "wsg today we don't stress we just vibe and occasionally lose",
+    "bro really said 'i got this' right before the biggest fail of the night",
+    "chat the boss just used an attack that wasn't even in the wiki",
+    "yo i just got clapped by someone with a controller shaped like a banana",
+    "bro thinks he's speedrunning but he's just lost",
+    "chat someone just typed 'im him' unironically and we let them have it",
+    "wsg let's go get some easy wins today, the universe owes us",
+    "bro just fell off a ledge mid victory speech, poetic honestly",
+    "chat the squad just clutched purely off spite, respect the grind",
+    "yo i just heard someone rage eat a sandwich mid-loss, iconic",
+    "bro thinks 'gg' means good game but tonight it means 'goodbye grace'",
+    "chat someone just got outplayed by their own pet walking on keyboard",
+    "wsg the vibes are immaculate but the aim is not",
+    "bro really thought that flashbang wouldn't hit himself too",
+    "chat the whole lobby just went 'oh no' in unison, beautiful chaos",
+    "yo i just got out-strategized by a literal random button press",
+    "bro thinks he's carrying the team but he's actually the liability",
+    "chat someone just left to microwave food mid-boss-fight, valid priorities",
+    "wsg let's cause some respectful chaos today team",
+    "bro just teabagged an ally by accident, the confusion was real",
+    "chat the discord just collectively lost it over a typo, small things",
+    "yo i just clutched it and immediately fell off a cliff celebrating",
+    "bro thinks silence means respect, it just means everyone's shocked",
+    "chat someone just said 'watch me' and we should not have watched",
+    "wsg it's a good day to be bad at video games apparently",
+    "bro really thought he could 1v9 with zero backup, bold move",
+    "chat the boss fight took three tries and several existential crises",
+    "yo i just got out-aimed by someone using arrow keys only",
+    "bro thinks he's stealthy but announces every move out loud",
+    "chat someone just rage quit and came back in four seconds, iconic",
+    "wsg let's get this virtual bread today, the grind is eternal",
+    "bro just used the wrong ability at the worst possible time, classic",
+    "chat the squad just clutched it off pure chaos energy, no plan just vibes",
+    "yo i just heard someone gasp so loud it echoed through the server",
+    "bro thinks 'im cracked' but the death screen says otherwise",
+    "chat someone just typed 'brb' and never came back, we honor them",
+    "wsg it's giving redemption arc today, watch this comeback",
+    "bro really said 'trust me bro' before the worst call of the match",
+    "chat the whole vc just erupted over a lucky headshot, beautiful noise",
+    "yo i just got outplayed by someone with a potato-quality connection",
+    "bro thinks he's the GOAT but he's more like the underdog",
+    "chat someone just accidentally disconnected mid brag, poetic justice",
+    "wsg today's mission: survive, thrive, occasionally dive off a cliff",
+    "bro just walked into an obvious trap with full confidence, respect",
+    "chat the squad just won by pure accident and we're taking the credit",
+    "yo i just witnessed the most unnecessary victory dance ever",
+    "bro thinks he's calm under pressure, the mic static disagrees",
+    "chat someone just yelled 'no way' so loud my speakers apologized",
+    "wsg let's ruin somebody's whole game today, respectfully of course",
+    "bro really thought that ambush would work a SECOND time",
+    "chat the discord just turned into a debate club over a missed shot",
+    "yo i just clutched a round purely by hiding really really well",
+    "bro thinks he's got main character energy, side character confirmed",
+    "chat someone just left the match to argue with their sibling, relatable",
+    "wsg it's giving big plays energy today, or at least medium plays",
+    "bro just got outplayed by an NPC that wasn't even trying",
+    "chat the whole lobby just groaned when the lag spiked at the worst time",
+    "yo i just heard the loudest victory scream of the century",
+    "bro thinks he's got a strategy but it's just vibes and panic",
+    "chat someone just typed 'one sec' and vanished for twenty minutes",
+    "wsg let's chase some Ls into Ws today, reverse psychology gaming",
+    "bro really pulled off the wildest clutch and immediately went quiet",
+    "chat the boss fight ended and somehow nobody knows how we won",
+    "yo i just got out-hyped by my own teammate mid-battle, love that energy",
+    "bro thinks he's unstoppable, the respawn timer says otherwise",
+    "chat someone just rage quit into a different game entirely, iconic escape",
+    "wsg it's a good day to chase clout and lose spectacularly doing it",
+    "bro just fell for a fake-out so obvious even the bots noticed",
+    "chat the squad just clutched a 1v4 and the group chat cannot handle it",
+    "yo i just witnessed a comeback so wild it should be studied academically",
+    "bro thinks 'gg' fixes everything, sometimes it just makes it worse",
+    "chat someone just yelled 'lets gooo' after losing, respect the spirit",
+    "wsg let's manifest one (1) good play today, that's all we ask",
+    "bro just apologized to an NPC after killing it, respect the roleplay",
+    "chat someone just muted mid-insult, we'll never know how it ended",
+    "yo the squad just won and immediately forgot how to celebrate",
+    "bro thinks he's the villain arc but he's just lagging",
+    "chat someone just typed 'watch and learn' then instantly died",
+    "wsg it's giving underdog energy but make it extra dramatic",
+    "bro really said 'im done' and queued up again in ten seconds",
+    "chat the whole server just clapped for a mediocre play, love the support",
+    "yo i just got outsmarted by literal RNG and i'm taking it personally",
+    "bro thinks he's got god-tier reflexes, the replay says otherwise",
+    "chat someone just yelled so loud the mic clipped into static",
+    "wsg let's start some drama-free chaos today, mostly drama-free",
+    "bro just facepalmed so hard he disconnected his own headset",
+]
+
+print(f"Loaded {len(JOKES)} jokes.")
+
+
+@bot.event
+async def on_ready():
+    print(f"Logged in as {bot.user} (ID: {bot.user.id})")
+    if not hourly_joke.is_running():
+        hourly_joke.start()
+
+
+@tasks.loop(hours=1)
+async def hourly_joke():
+    channel = bot.get_channel(CHANNEL_ID)
+    if channel is None:
+        print("WARNING: channel not found, check CHANNEL_ID")
+        return
+    await channel.send(random.choice(JOKES))
+
+
+@hourly_joke.before_loop
+async def before_hourly_joke():
+    await bot.wait_until_ready()
+
+
+@bot.command(name="joke")
+async def joke_cmd(ctx):
+    await ctx.send(random.choice(JOKES))
+
+
+@bot.command(name="hype")
+async def hype_cmd(ctx):
+    await ctx.send(random.choice(JOKES))
+
+
+@bot.command(name="jokecount")
+async def jokecount_cmd(ctx):
+    await ctx.send(f"i got {len(JOKES)} bangers loaded up chat 🔥")
+
+
+if __name__ == "__main__":
+    if not TOKEN:
+        raise SystemExit(
+            "No bot token found. Set it with: export DISCORD_BOT_TOKEN='your_token_here'"
+        )
+    bot.run(TOKEN)
