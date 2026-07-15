@@ -25,6 +25,13 @@ app.listen(port, (err) => {
   logger.info({ port }, "Server listening");
 });
 
-// Disabled on Replit: Railway is the intended 24/7 host for this bot.
-// Running both at once with the same token causes duplicate replies.
-// startDiscordBot();
+// Railway is the intended 24/7 host for this bot. Only start it when running
+// there (Railway auto-injects RAILWAY_ENVIRONMENT_NAME) so the Replit dev
+// instance doesn't also log in with the same token and cause duplicate replies.
+if (process.env["RAILWAY_ENVIRONMENT_NAME"]) {
+  startDiscordBot();
+} else {
+  logger.info(
+    "Not running on Railway — skipping Discord bot startup to avoid duplicate replies",
+  );
+}
