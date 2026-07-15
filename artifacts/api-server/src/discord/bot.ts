@@ -146,8 +146,13 @@ export function startDiscordBot(): void {
     // Boyfriend question fires on any message that asks about it, whether or
     // not the bot is directly mentioned (e.g. "does he have a boyfriend").
     if (isBoyfriendQuestion(lower)) {
+      const boyfriends = await Promise.all(
+        ["l1vexcz", "somerandomguy0961", "peach000466"].map((username) =>
+          mentionUser(message, username),
+        ),
+      );
       await message.channel
-        .send(`${await mentionUser(message, "l1vexcz")} is my boyfriend 💕`)
+        .send(`i got 3 boyfriends: ${boyfriends.join(" ")} 💕`)
         .catch((err) => {
           logger.error({ err }, "Failed to send boyfriend line");
         });
