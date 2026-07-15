@@ -143,6 +143,17 @@ export function startDiscordBot(): void {
       return;
     }
 
+    // Boyfriend question fires on any message that asks about it, whether or
+    // not the bot is directly mentioned (e.g. "does he have a boyfriend").
+    if (isBoyfriendQuestion(lower)) {
+      await message.channel
+        .send(`${await mentionUser(message, "l1vexcz")} is my boyfriend 💕`)
+        .catch((err) => {
+          logger.error({ err }, "Failed to send boyfriend line");
+        });
+      return;
+    }
+
     const isAskCommand = lower.startsWith("!ask");
     const isMentioned = client.user
       ? message.mentions.has(client.user)
@@ -164,15 +175,6 @@ export function startDiscordBot(): void {
       await message.channel.send(randomComeback()).catch((err) => {
         logger.error({ err }, "Failed to send comeback line");
       });
-      return;
-    }
-
-    if ((isMentioned || isReplyToBot || isAskCommand) && isBoyfriendQuestion(lower)) {
-      await message.channel
-        .send(`${await mentionUser(message, "l1vexcz")} is my boyfriend 💕`)
-        .catch((err) => {
-          logger.error({ err }, "Failed to send boyfriend line");
-        });
       return;
     }
 
