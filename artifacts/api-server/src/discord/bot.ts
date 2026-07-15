@@ -34,6 +34,33 @@ function isInsult(lower: string): boolean {
   return INSULT_KEYWORDS.some((keyword) => lower.includes(keyword));
 }
 
+function isBoyfriendQuestion(lower: string): boolean {
+  return lower.includes("boyfriend");
+}
+
+// Resolves a username to a real Discord ping within the message's guild,
+// falling back to a plain "@username" if the member can't be found.
+async function mentionUser(
+  message: { guild: import("discord.js").Guild | null },
+  username: string,
+): Promise<string> {
+  try {
+    if (message.guild) {
+      const results = await message.guild.members.fetch({
+        query: username,
+        limit: 1,
+      });
+      const member = results.first();
+      if (member) {
+        return `<@${member.id}>`;
+      }
+    }
+  } catch (err) {
+    logger.warn({ err, username }, "Failed to resolve member for mention");
+  }
+  return `@${username}`;
+}
+
 async function fetchTextChannel(
   client: Client,
   channelId: string,
@@ -137,6 +164,15 @@ export function startDiscordBot(): void {
       await message.channel.send(randomComeback()).catch((err) => {
         logger.error({ err }, "Failed to send comeback line");
       });
+      return;
+    }
+
+    if ((isMentioned || isReplyToBot || isAskCommand) && isBoyfriendQuestion(lower)) {
+      await message.channel
+        .send(`${await mentionUser(message, "l1vexcz")} is my boyfriend 💕`)
+        .catch((err) => {
+          logger.error({ err }, "Failed to send boyfriend line");
+        });
       return;
     }
 
