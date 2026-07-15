@@ -5,7 +5,7 @@ import {
   type TextBasedChannel,
 } from "discord.js";
 import { logger } from "../lib/logger";
-import { JOKES, GREETING_LINE } from "./jokes";
+import { JOKES, GREETING_LINE, INSULT_KEYWORDS, COMEBACK_LINES } from "./jokes";
 import { generateHypeReply } from "./ai";
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -21,6 +21,17 @@ function extractChannelId(raw: string): string {
 
 function randomJoke(): string {
   return JOKES[Math.floor(Math.random() * JOKES.length)] ?? "wsg chat 🔥";
+}
+
+function randomComeback(): string {
+  return (
+    COMEBACK_LINES[Math.floor(Math.random() * COMEBACK_LINES.length)] ??
+    "chat said what now? 💀"
+  );
+}
+
+function isInsult(lower: string): boolean {
+  return INSULT_KEYWORDS.some((keyword) => lower.includes(keyword));
 }
 
 async function fetchTextChannel(
@@ -110,7 +121,26 @@ export function startDiscordBot(): void {
       ? message.mentions.has(client.user)
       : false;
 
-    if (!isAskCommand && !isMentioned) return;
+    let isReplyToBot = false;
+    if (client.user && message.reference?.messageId) {
+      try {
+        const referenced = await message.fetchReference();
+        isReplyToBot = referenced.author.id === client.user.id;
+      } catch (err) {
+        logger.warn({ err }, "Failed to fetch referenced message");
+      }
+    }
+
+    // Someone insulting the bot directly (mention, reply, or !ask) gets a
+    // savage swearing comeback instead of the normal AI reply.
+    if ((isMentioned || isReplyToBot || isAskCommand) && isInsult(lower)) {
+      await message.channel.send(randomComeback()).catch((err) => {
+        logger.error({ err }, "Failed to send comeback line");
+      });
+      return;
+    }
+
+    if (!isAskCommand && !isMentioned && !isReplyToBot) return;
 
     const question = isAskCommand
       ? content.slice(4).trim()

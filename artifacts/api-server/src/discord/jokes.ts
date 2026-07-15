@@ -1,3 +1,52 @@
+// Keywords that suggest someone is insulting/dissing the bot directly.
+// Kept lowercase; matched as substrings against the lowercased message.
+export const INSULT_KEYWORDS: string[] = [
+  "stupid",
+  "dumb",
+  "idiot",
+  "shut up",
+  "shutup",
+  "trash",
+  "garbage",
+  "suck",
+  "sucks",
+  "sucked",
+  "lame",
+  "cringe",
+  "useless",
+  "worst bot",
+  "bad bot",
+  "annoying",
+  "ugly",
+  "loser",
+  "clown",
+  "fuck you",
+  "fuck u",
+  "screw you",
+  "hate you",
+  "hate u",
+  "you're bad",
+  "youre bad",
+  "so bad",
+  "delete yourself",
+  "uninstall",
+  "kys",
+];
+
+// Savage, swearing comeback lines fired when someone insults the bot directly.
+export const COMEBACK_LINES: string[] = [
+  "bro said that with his whole chest and got it wrong, shut the fuck up 💀",
+  "damn who let you talk, sit yo ass down 🗿",
+  "cute, anyway L take confirmed, get the fuck outta here 💀",
+  "yeah? and? get better bandwidth for your mouth before you type again 🏦",
+  "keep that same energy when i clown you back, dumbass",
+  "aight bet, remember this the next time you're crying in the group chat",
+  "not you talking shit with that whole ass profile picture 💀",
+  "bro i've heard better insults from a captcha, try again",
+  "damn ok fr? cool take, no one asked, go touch grass",
+  "you mad? good. stay mad, i'm still the goat of this server 🔥",
+];
+
 // Original goofy hype one-liners, kept as-is for flavor + fast fallback content.
 export const JOKES: string[] = [
   "yo wsg boys lets rob bank 🏦😭 jk jk unless",
