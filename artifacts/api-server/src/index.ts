@@ -25,4 +25,6 @@ app.listen(port, (err) => {
   logger.info({ port }, "Server listening");
 });
 
-startDiscordBot();
+// Disabled on Replit: Railway is the intended 24/7 host for this bot.
+// Running both at once with the same token causes duplicate replies.
+// startDiscordBot();
